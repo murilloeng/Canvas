@@ -144,11 +144,12 @@ namespace canvas
 			uint32_t index = 0;
 			const uint32_t w = m_width;
 			const uint32_t h = m_height;
-			uint32_t* buffer = new uint32_t[4 * w * h];
-			//read
-			glReadBuffer(GL_FRONT);
-			glPixelStorei(GL_PACK_ALIGNMENT, 4);
-			glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, buffer);
+			uint8_t* buffer = new uint8_t[3 * w * h];
+			//draw
+			m_scene->draw();
+			glReadBuffer(GL_BACK);
+			glPixelStorei(GL_PACK_ALIGNMENT, 1);
+			glReadPixels(0, 0, w, h, GL_RGB, GL_UNSIGNED_BYTE, buffer);
 			//file
 			while(true)
 			{
@@ -157,7 +158,9 @@ namespace canvas
 			}
 			//save
 			stbi_flip_vertically_on_write(true);
-			stbi_write_png(path, w, h, 4, buffer, 4 * w);
+			stbi_write_png(path, w, h, 3, buffer, 3 * w);
+			//delete
+			delete[] buffer;
 		}
 		void Camera::screen_record(void) const
 		{
