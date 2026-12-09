@@ -63,6 +63,15 @@ namespace canvas
 			//close
 			fclose(file);
 		}
+		bool Stage::exists(std::string path)
+		{
+			if(std::filesystem::exists(path)) return true;
+			for(const std::string& folder : Shader::paths())
+			{
+				if(std::filesystem::exists(folder + path)) return true;
+			}
+			return false;
+		}
 		void Stage::check(std::string& path)
 		{
 			if(std::filesystem::exists(path)) return;

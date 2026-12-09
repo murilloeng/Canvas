@@ -12,10 +12,7 @@ namespace canvas
 	namespace shaders
 	{
 		//constructors
-		Shader::Shader(const char* shader) : Shader({
-			new shaders::Stage(GL_VERTEX_SHADER, std::string(shader) + ".vert"), 
-			new shaders::Stage(GL_FRAGMENT_SHADER, std::string(shader) + ".frag")
-		})
+		Shader::Shader(const char* shader) : Shader(stages(shader))
 		{
 			return;
 		}
@@ -50,6 +47,22 @@ namespace canvas
 			}
 			//delete
 			for(Stage* stage : stages) delete stage;
+		}
+
+		//stages
+		std::vector<Stage*> Shader::stages(const char* shader)
+		{
+			//data
+			std::vector<Stage*> stages;
+			//stages
+			stages.push_back(new shaders::Stage(GL_VERTEX_SHADER, std::string(shader) + ".vert"));
+			if(Stage::exists(std::string(shader) + ".geom"))
+			{
+				stages.push_back(new shaders::Stage(GL_GEOMETRY_SHADER, std::string(shader) + ".geom"));
+			}
+			stages.push_back(new shaders::Stage(GL_FRAGMENT_SHADER, std::string(shader) + ".frag"));
+			//return
+			return stages;
 		}
 
 		//destructor

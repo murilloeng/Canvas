@@ -1,3 +1,7 @@
+//std
+#include <cstring>
+#include <algorithm>
+
 //OpenGL
 #ifdef _WIN32
 #include <Windows.h>
@@ -6,8 +10,6 @@
 
 //canvas
 #include "Canvas/inc/Scene/Scene.hpp"
-
-#include "Canvas/inc/Shaders/Shader.hpp"
 
 #include "Canvas/inc/Lights/Point.hpp"
 #include "Canvas/inc/Lights/Lights.hpp"
@@ -21,7 +23,8 @@ namespace canvas
 		//constructor
 		Lights::Lights(Scene* scene) : m_ambient(new Ambient)
 		{
-			return;
+			m_ubo.bind_base(3);
+			m_ubo.transfer((8 + 16 * m_max) * sizeof(float), nullptr);
 		}
 
 		//destructor
@@ -75,41 +78,37 @@ namespace canvas
 			m_directions.erase(m_directions.begin() + index);
 		}
 
-		//shaders
-		void Lights::update_shaders(void) const
+		//update
+		void Lights::update(void)
 		{
-			// for(const shaders::Shader* shader : m_shaders)
-			// {
-			// 	//check
-			// 	shader->bind();
-			// 	if(shader->uniform_location("ambient.m_color") == -1) continue;
-			// 	//ambient
-			// 	const Color ca = m_ambient->color();
-			// 	shader->set_uniform("ambient.m_color", ca[0], ca[1], ca[2]);
-			// 	//points
-			// 	char format[200];
-			// 	for(uint32_t i = 0; i < m_points.size(); i++)
-			// 	{
-			// 		const Color cp = m_points[i]->color();
-			// 		const vec3 xp = m_points[i]->position();
-			// 		sprintf(format, "points[%d].m_color", i);
-			// 		shader->set_uniform(format, cp[0], cp[1], cp[2]);
-			// 		sprintf(format, "points[%d].m_position", i);
-			// 		shader->set_uniform(format, xp[0], xp[1], xp[2]);
-			// 	}
-			// 	shader->set_uniform("n_points", uint32_t(m_points.size()));
-			// 	//directions
-			// 	for(uint32_t i = 0; i < m_directions.size(); i++)
-			// 	{
-			// 		const Color cd = m_directions[i]->color();
-			// 		const vec3 vd = m_directions[i]->direction();
-			// 		sprintf(format, "directions[%d].m_color", i);
-			// 		shader->set_uniform(format, cd[0], cd[1], cd[2]);
-			// 		sprintf(format, "directions[%d].m_direction", i);
-			// 		shader->set_uniform(format, vd[0], vd[1], vd[2]);
-			// 	}
-			// 	shader->set_uniform("n_directions", uint32_t(m_directions.size()));
-			// }
+			//data
+			float data[8 + 16 * m_max] = {0};
+			const uint32_t np = std::min(uint32_t(m_points.size()), m_max);
+			const uint32_t nd = std::min(uint32_t(m_directions.size()), m_max);
+			//ambient
+			const Color ca = m_ambient->color();
+			for(uint32_t i = 0; i < 3; i++) data[i] = ca[i];
+			//counters
+			memcpy(data + 4, &np, sizeof(uint32_t));
+			memcpy(data + 5, &nd, sizeof(uint32_t));
+			//points
+			for(uint32_t i = 0; i < np; i++)
+			{
+				const Color cp = m_points[i]->color();
+				const vec3 xp = m_points[i]->position();
+				for(uint32_t j = 0; j < 3; j++) data[8 + 8 * i + j + 0] = cp[j];
+				for(uint32_t j = 0; j < 3; j++) data[8 + 8 * i + j + 4] = xp[j];
+			}
+			//directions
+			for(uint32_t i = 0; i < nd; i++)
+			{
+				const Color cd = m_directions[i]->color();
+				const vec3 vd = m_directions[i]->direction();
+				for(uint32_t j = 0; j < 3; j++) data[8 + 8 * m_max + 8 * i + j + 0] = cd[j];
+				for(uint32_t j = 0; j < 3; j++) data[8 + 8 * m_max + 8 * i + j + 4] = vd[j];
+			}
+			//transfer
+			m_ubo.transfer(0, sizeof(data), data);
 		}
 	}
 }

@@ -8,6 +8,7 @@
 
 #include "Canvas/inc/Colors/Color.hpp"
 
+#include "Canvas/inc/Buffers/UBO.hpp"
 #include "Canvas/inc/Shaders/Shader.hpp"
 
 namespace canvas
@@ -48,12 +49,15 @@ namespace canvas
 			void remove_point(uint32_t);
 			void remove_direction(uint32_t);
 
-			//shaders
-			void update_shaders(void) const;
+			//update
+			void update(void);
 
 		private:
 			//data
+			static constexpr uint32_t m_max = 16;
+
 			Ambient* m_ambient;
+			buffers::UBO m_ubo;
 			std::vector<Point*> m_points;
 			std::vector<Direction*> m_directions;
 

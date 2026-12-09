@@ -27,6 +27,9 @@ namespace canvas
 			//constructors
 			~Stage(void);
 
+			//path
+			static bool exists(std::string);
+
 		private:
 			//read
 			void read(std::string);

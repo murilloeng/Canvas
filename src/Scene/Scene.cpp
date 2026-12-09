@@ -131,6 +131,7 @@ namespace canvas
 	//draw
 	void Scene::draw(void)
 	{
+		m_lights.update();
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		for(objects::Object* object : m_objects) if(object->m_visible) object->draw();
 	}

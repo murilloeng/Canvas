@@ -72,6 +72,9 @@ namespace canvas
 			void set_uniform_matrix(const char*, const float*, uint32_t) const;
 
 		private:
+			//stages
+			static std::vector<Stage*> stages(const char*);
+
 			//check
 			void check_uniform(const char*) const;
 			void check_uniform_location(const char*, int32_t) const;
